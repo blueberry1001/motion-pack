@@ -1,0 +1,15 @@
+{
+  "private": true,
+  "name": "motionpack-local",
+  "scripts": {
+    "build": "vite build web"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.562.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0"
+  }
+}

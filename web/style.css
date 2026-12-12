@@ -1,0 +1,65 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--edge:#383840;--accent:#7036dd;font:15px "Segoe UI", "Yu Gothic UI",sans-serif;color:#fafafa;background:#141419}
+body,h1,h2{margin:0}
+#root{display:grid;grid-template:64px minmax(480px,1fr) / clamp(240px,24vw,340px) 1fr;height:100dvh}
+header,aside,footer,dialog{background:#19191f}
+header,.bar,button,.search,output,label{display:flex;align-items:center;gap:12px}
+header{grid-column:1/-1;border-bottom:1px solid var(--edge);padding:0 20px}
+strong{font-size:27px;letter-spacing:-1px;margin-right:auto}
+em{display:inline-block;color:#8950ff;font:1000 italic 32px Arial;letter-spacing:3px;transform:skew(-12deg);margin:0 7px}
+button,input,dialog{border:1px solid #494950;border-radius:8px;font:inherit;color:inherit;padding:9px 14px;background:transparent}
+button{cursor:pointer;font-weight:600;justify-content:center}
+button:hover{background:#363640}
+.primary,.primary:hover{background:var(--accent);border-color:transparent}
+.primary:hover{filter:brightness(1.15)}
+svg{width:21px;height:21px;flex:none}
+aside{border-right:1px solid var(--edge);padding:18px 14px;overflow:auto}
+h2{font-size:19px;margin-right:auto}
+aside .bar{padding:0 6px}
+.bar button{padding:7px;background-color:#292930}
+.search{border:1px solid #484851;border-radius:8px;padding:0 12px;margin:14px 2px 18px}
+.search input{width:100%;min-width:0;border:none;padding-left:0}
+.row{width:100%;background:#24242b;border:none;padding:15px;margin-bottom:9px;text-align:left;font-size:16px}
+.row.primary,.bar .primary{background:var(--accent)}
+.row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-right:auto}
+small,.ticks{font-weight:400;color:#dedee6}
+main{display:grid;grid-template-rows:auto 1fr auto;min-width:0}
+h1{font-size:28px;padding:14px 24px 18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage{container-type:size;display:grid;place-items:center;overflow:hidden;margin:0 24px 20px;border:1px solid #47474f;border-radius:10px;background:linear-gradient(#8950ff99,#8950ff99) center/1px 100% no-repeat,linear-gradient(#8950ff99,#8950ff99) center/100% 1px no-repeat,radial-gradient(#47474e 1px,transparent 1.5px) center/24px 24px,#16161c}
+.stage span{font:italic 900 min(17cqw,25cqh) "Arial Black",Arial,sans-serif;letter-spacing:-.065em;color:#cea6ff}
+footer{border-top:1px solid var(--edge);padding:14px 28px 24px;font-variant-numeric:tabular-nums}
+footer .bar{gap:20px;font-size:16px;font-weight:600}
+footer button.primary{width:58px}
+footer input{appearance:textfield;width:7ch;text-align:right;padding:4px 0;border-color:transparent}
+footer input:hover{border-color:#666}
+footer input::-webkit-inner-spin-button{appearance:none}
+button[aria-pressed=true]{color:#cc9aff}
+.line{height:45px;position:relative;margin:16px 0 3px;background:linear-gradient(#555563,#555563) center/100% 5px no-repeat,repeating-linear-gradient(90deg,#999 0 1px,transparent 1px 5%) 0 75%/100% 8px no-repeat}
+.line input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;margin:0}
+.line:focus-within{outline:1px solid #797980}
+.line i,.line b,.line b:before{position:absolute;transform:translate(-50%,-50%) rotate(45deg);top:50%;background:#d6abff;width:11px;height:11px}
+.line b{width:3px;height:100%;background:#9550ff;transform:translate(-50%,-50%)}
+.line b:before{content:'';top:0;left:50%;border-radius:50%;background:inherit;width:15px;height:15px}
+.ticks{display:flex;justify-content:space-between;margin:0 -14px;font-size:14px}
+dialog{width:min(470px,94vw);background:#202027;padding:24px}
+dialog::backdrop{background:#0009}
+fieldset{border:none;padding:0;margin:0}
+fieldset>*{margin-top:18px}
+fieldset>input{width:100%}
+fieldset button{display:inline-flex;margin-right:8px}
+hr{border:0;border-top:1px solid var(--edge)}
+p{color:#ffabb3;overflow-wrap:anywhere}
+@media(max-width:740px){
+#root{display:flex;flex-direction:column}
+header{padding:10px;gap:6px;flex-wrap:wrap}
+strong{font-size:19px}
+em{font-size:22px}
+button{font-size:13px;padding:7px}
+aside{max-height:190px;flex:none;padding:10px}
+.search{margin:5px 0}
+.row{padding:8px}
+main{flex:1;min-height:430px}
+footer .bar{gap:6px;font-size:13px}
+footer{padding:14px}
+.stage{margin:0 12px 14px}
+}
