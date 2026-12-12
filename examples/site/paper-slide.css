@@ -1,0 +1,12 @@
+/* MotionPack の自作素材。紙のラベルを左下から中央へ滑らせる。 */
+@keyframes paper-slide {
+    from {
+        translate: -32px 16px;
+        opacity: 25%;
+        animation-timing-function: linear;
+    }
+    to {
+        translate: none;
+        opacity: 1;
+    }
+}

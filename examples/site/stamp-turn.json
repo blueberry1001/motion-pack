@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "motions": [
+    {
+      "id": "stamp-turn",
+      "name": "印の回転",
+      "durationMs": 600,
+      "tracks": {
+        "rotation": [[0, -20], [0.5, 8], [1, 0]],
+        "scale": [[0, 0.8], [1, 1]]
+      }
+    }
+  ]
+}

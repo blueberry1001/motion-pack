@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>紙と印のモーション素材</title>
+  <link rel="motionpack-catalog" href="catalog.json">
+  <link rel="stylesheet" href="paper-slide.css">
+  <style>
+    body { max-width: 42rem; margin: 3rem auto; padding: 0 1rem; color: #24342e;
+           background: #faf9f4; font: 1rem/1.7 system-ui, sans-serif; }
+    section { padding: .5rem 0 1rem; border-top: 1px solid #c6cfbf; }
+    a { color: #386452; }
+    .label { display: inline-block; padding: .2rem .8rem; background: #eddf9d; }
+    @media (prefers-reduced-motion: no-preference) {
+      section:hover .label, section:focus-within .label { animation: paper-slide 1s both; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>紙と印のモーション素材</h1>
+    <p>MotionPackの配布元を試すための自作素材です。以下の2件はダウンロード、編集、効果への変換と再配布に利用できます。</p>
+    <section>
+      <h2>紙ラベルの移動</h2>
+      <p>左下から現れる字幕です。<span class="label">次の場面へ</span></p>
+      <a href="paper-slide.css">キーフレームCSS</a>
+    </section>
+    <section>
+      <h2>印の回転</h2>
+      <p>600ミリ秒で印が大きくなり、少し回りすぎてから正面に戻ります。</p>
+      <a href="stamp-turn.json">編集用JSON</a>
+    </section>
+    <p><a href="catalog.json">配布用の素材索引</a></p>
+  </main>
+</body>
+</html>

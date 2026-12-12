@@ -1,0 +1,138 @@
+--script:lua
+--label:MotionPack
+{{SELECT}}
+--select@playback:再生=0,一度=0,繰り返し=1,往復=2,逆再生(一度)=3,尺に合わせる=4,手動進捗=5
+--track@speed:速度(%),1,1000,100,1
+--track@delay:開始遅延(ms),0,60000,0,1
+--track@stagger:個別時間差(ms),0,5000,0,1
+--track@progress:手動進捗(%),0,100,0,0.01
+
+local duration, tracks
+{{MOTIONS}}
+
+-- Compare host seconds to authored key timestamps. Multiplying 0.25025 s
+-- by 1000 can place an exact frame just before a discontinuous key.
+local clock_rate, clock_delay
+local cycle, backward = 0, false
+local function seconds_at(cycles)
+    return (clock_delay + cycles * duration / clock_rate) / 1000
+end
+
+local function playback_position()
+    if playback == 5 then
+        return math.max(0, math.min(1, progress / 100))
+    end
+    local delay_ms = delay + obj.index * stagger
+    if playback == 4 then
+        local first = delay_ms * obj.framerate / 1000
+        local last = obj.totalframe - 1
+        if first >= last or obj.frame < first then return nil end
+        return math.min(1, (obj.frame - first) / (last - first))
+    end
+
+    if obj.time < delay_ms / 1000 then
+        if playback == 3 then return 1 end
+        return nil
+    end
+    clock_delay, clock_rate = delay_ms, speed / 100
+    if playback == 3 then
+        if obj.time >= seconds_at(1) then return nil end
+        backward = true
+    elseif playback == 1 or playback == 2 then
+        cycle = math.floor((obj.time * 1000 - clock_delay) / duration * clock_rate)
+        -- The estimate can round across a cycle boundary in either direction.
+        if obj.time < seconds_at(cycle) then cycle = cycle - 1
+        elseif obj.time >= seconds_at(cycle + 1) then cycle = cycle + 1 end
+        backward = playback == 2 and cycle % 2 == 1
+    end
+    if backward then return -obj.time end
+    return obj.time
+end
+local position = playback_position()
+
+local function key_position(offset)
+    if not clock_rate then return offset end
+    if backward then return -seconds_at(cycle + (1 - offset)) end
+    return seconds_at(cycle + offset)
+end
+
+local function bezier(t, a, b)
+    local rest = 1 - t
+    return 3 * rest * rest * t * a + 3 * rest * t * t * b + t * t * t
+end
+
+local function stop_position(unit, first, last)
+    if not clock_rate then return unit end
+    if unit == 1 then return key_position(last) end
+    return key_position(first + (last - first) * unit)
+end
+
+local function ease(u, curve, first, last)
+    if curve == 0 then return u end
+    -- sample() already selected a half-open interval [first, last).
+    if curve == 1 then return 0 end
+    local probe = clock_rate and position or u
+    if #curve == 2 then
+        local xs, ys = curve[1], curve[2]
+        if probe >= stop_position(1, first, last) then return ys[#ys] end
+        local low, high = 1, #xs
+        while high - low > 1 do
+            local mid = math.floor((low + high) / 2)
+            if stop_position(xs[mid], first, last) <= probe then low = mid else high = mid end
+        end
+        local left = stop_position(xs[low], first, last)
+        local right = stop_position(xs[high], first, last)
+        local fraction = (probe - left) / (right - left)
+        return ys[low] + (ys[high] - ys[low]) * fraction
+    end
+    if #curve == 3 then
+        local n = curve[1]
+        local step = math.floor(u * n)
+        if clock_rate then
+            -- Select the last reached step in host time, including exact jumps.
+            local low, high = 0, n
+            while high - low > 1 do
+                local mid = math.floor((low + high) / 2)
+                if stop_position(mid / n, first, last) <= probe then low = mid else high = mid end
+            end
+            step = low
+        end
+        step = step + curve[2]
+        return math.min(step, curve[3]) / curve[3]
+    end
+    if u <= 0 or u >= 1 then return u end
+    local low, high = 0, 1
+    for _ = 1, 28 do
+        local mid = (low + high) / 2
+        if bezier(mid, curve[1], curve[3]) < u then low = mid else high = mid end
+    end
+    return bezier((low + high) / 2, curve[2], curve[4])
+end
+
+local function sample(keys)
+    -- A held first key can differ from the active interval's step-start value.
+    if position == nil then return keys[1][2] end
+    if position >= key_position(1) then return keys[#keys][2] end
+    local low, high = 1, #keys
+    while high - low > 1 do
+        local mid = math.floor((low + high) / 2)
+        if key_position(keys[mid][1]) <= position then low = mid else high = mid end
+    end
+    local a, b = keys[low], keys[high]
+    local start = key_position(a[1])
+    local weight = ease((position - start) / (key_position(b[1]) - start), a[3], a[1], b[1])
+    return a[2] + (b[2] - a[2]) * weight
+end
+
+if tracks.x then obj.ox = obj.ox + sample(tracks.x) end
+if tracks.y then obj.oy = obj.oy + sample(tracks.y) end
+if tracks.rotation then obj.rz = obj.rz + sample(tracks.rotation) end
+if tracks.scale then
+    local factor = math.max(0, sample(tracks.scale))
+    obj.sx, obj.sy = obj.sx * factor, obj.sy * factor
+end
+if tracks.scaleX then obj.sx = obj.sx * math.max(0, sample(tracks.scaleX)) end
+if tracks.scaleY then obj.sy = obj.sy * math.max(0, sample(tracks.scaleY)) end
+if tracks.opacity then
+    obj.alpha = obj.alpha * math.max(0, math.min(1, sample(tracks.opacity)))
+end

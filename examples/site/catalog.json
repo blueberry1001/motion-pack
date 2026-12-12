@@ -1,0 +1,7 @@
+{
+  "format": "motion-catalog/1",
+  "entries": [
+    {"id": "paper-slide", "title": "紙ラベルの移動", "url": "paper-slide.css"},
+    {"id": "stamp-turn", "title": "印の回転", "url": "stamp-turn.json"}
+  ]
+}
