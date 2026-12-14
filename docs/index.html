@@ -13,7 +13,55 @@ button:hover{background:#32323d}
 header,section,footer,nav{display:flex;align-items:center;gap:14px}
 header{height:68px;padding:0 3%;border-bottom:1px solid var(--line);font-size:21px;font-weight:700;letter-spacing:-.6px}
 header span{color:var(--purple);font:900 italic 27px Arial;letter-spacing:-2px}
-header small{margin-left:auto;color:#bdbdc9;font-size:14px;font-weight:500}
+#downloads{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;padding:9px 15px}
+.primary{background:var(--purple);border-color:transparent;color:#221632;font-weight:650}
+.primary:hover{background:#d3beff}
+button:disabled{opacity:.48;cursor:default}
+dialog{color:inherit;background:#1c1c23;border:1px solid #444450;border-radius:20px;box-shadow:0 28px 80px #0009;width:min(620px,96vw);padding:0;max-height:94dvh}
+dialog[open]{display:flex;flex-direction:column}
+dialog::backdrop{background:#08070bbd;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+.dialog-head,.actions,.bulk,.filters,.modes{display:flex;align-items:center;gap:10px}
+.dialog-head{padding:18px 22px 14px}
+.dialog-head h2{font-size:19px;margin:0}
+#dismiss{margin-left:auto;font:24px/1 Arial;padding:5px 10px;border:none;background:none;color:#cdcad9}
+#dismiss:hover{background:#383640}
+.modes{padding:4px;background:#111116;margin:0 22px 16px;border-radius:12px;gap:4px}
+.modes button{flex:1;font-size:14px;border:none;color:#b9b4c8;background:transparent}
+.modes button[aria-pressed=true]{background:#39334b;color:#e3d6ff}
+#single{margin:4px 24px 24px;overflow-wrap:anywhere;font-size:17px}
+#single code{color:var(--purple);font-size:15px;margin-top:4px}
+#multiple:not([hidden]){display:flex;flex-direction:column;min-height:0}
+.filters,.bulk{margin:0 22px 12px}
+.filters>*{flex:1;font-size:14px}
+.filters select{max-width:43%}
+.bulk{flex-wrap:wrap;gap:8px}
+.bulk button,.bulk label{font-size:13px}
+.bulk button{padding:6px 10px}
+.bulk label{margin-left:auto;display:flex;align-items:center;gap:6px}
+dialog input[type=checkbox]{width:17px;height:17px;accent-color:var(--purple);margin:0;flex-shrink:0}
+dialog label{cursor:pointer}
+#choices{overflow-y:auto;height:min(40dvh,360px);min-height:72px;border-top:1px solid var(--line);overscroll-behavior:contain}
+#choices label{display:flex;align-items:center;gap:14px;padding:10px 22px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#choices label:has(:checked){background:#302744}
+#choices label:hover{background:#393442}
+#choices small{margin-left:auto;flex:none;font-size:12px}
+#choices p{padding:0 22px;color:#c6c4d4}
+.actions{padding:16px 22px;border-top:1px solid var(--line);justify-content:space-between}
+.actions output{color:#e0d8f7;font-weight:600}
+#dlError:not(:empty){color:#ffb392;padding:8px 22px}
+@media(max-width:540px){
+header{gap:6px!important;font-size:16px!important;padding:0 10px!important}
+#downloads{font-size:12px;padding:8px;gap:4px}
+#downloads svg{width:14px}
+.dialog-head,.actions,#choices label{padding:12px}
+.modes,.filters,.bulk,#single{margin-inline:12px}
+#choices small{display:none}
+.filters>*{padding:10px 6px;font-size:13px}
+.bulk label{margin-left:0}
+#save{font-size:13px}
+}
+@media(max-height:490px){dialog[open]{display:block}#choices{height:160px}}
 main{display:grid;grid-template-columns:clamp(300px,28vw,410px) minmax(0,1fr)}
 aside{height:calc(100dvh - 68px);display:flex;flex-direction:column;background:#19191e;border-right:1px solid var(--line)}
 nav{padding:18px;display:grid;grid-template-columns:1fr auto;gap:10px;border-bottom:1px solid var(--line)}
@@ -50,7 +98,7 @@ nav{padding:10px 14px;grid-template-columns:minmax(0,1fr) 105px}
 #clock{font-size:11px}section{gap:8px}section a{margin-left:0}
 }
 </style>
-<header><span>///</span> MotionPack Studio <small>AviUtl2</small></header>
+<header><span>///</span> MotionPack Studio <button id="downloads" class="primary" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" height="18" width="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>ダウンロード</button></header>
 <main>
 <aside>
 <nav><input type="search" id="search" aria-label="検索" placeholder="名前・ファイル名・参照URL"><select id="category" aria-label="分類"><option value="">すべて</option></select><output id="count"></output></nav>
@@ -66,5 +114,18 @@ nav{padding:10px 14px;grid-template-columns:minmax(0,1fr) 105px}
 <h2>AviUtl2 の調整項目</h2><div id="params"></div>
 </article>
 </main>
-<script src="./studio.js"></script>
+<dialog id="downloadDialog" aria-labelledby="dialogTitle">
+<div class="dialog-head"><h2 id="dialogTitle">スクリプトをダウンロード</h2><button id="dismiss" aria-label="閉じる">×</button></div>
+<div class="modes"><button id="one" aria-pressed="true" autofocus>このモーション</button><button id="many" aria-pressed="false">複数選択</button></div>
+<div id="single"><strong id="motionName"></strong><code id="motionFile"></code></div>
+<div id="multiple" hidden>
+<div class="filters"><input type="search" id="filter" placeholder="名前・ファイル名" aria-label="ダウンロード対象を検索"><select id="group" aria-label="ダウンロード対象のカテゴリ"><option value="">すべてのカテゴリ</option></select></div>
+<div class="bulk"><button id="scope">全選択</button><button id="all" hidden>全選択</button><button id="clear">全解除</button><label><input type="checkbox" id="only">選択済みのみ</label></div>
+<div id="choices" role="group" aria-label="スクリプト一覧"></div>
+</div>
+<div id="dlError" role="alert"></div>
+<div class="actions"><output id="picked"></output><button class="primary" id="save">ダウンロード</button></div>
+</dialog>
+<script src="./studio.js?v=2"></script>
+<script src="./download.js"></script>
 </html>

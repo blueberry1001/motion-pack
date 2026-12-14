@@ -150,6 +150,7 @@ async function select(){
   const id=location.hash.slice(1).replace(/^motion=/,'').replace(/\.anm2$/,'')
   const m=catalog.find(o=>o.id===id)||catalog[0]
   item=m
+  $('downloads').disabled=false
   pause()
   frames=[]
   $('copy').textContent='名前をコピー'
