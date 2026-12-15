@@ -42,21 +42,22 @@ function motionZip(files){
 {
   const modal=$('downloadDialog')
   const chosen=new Set()
-  let multiple=false,current,shown=[],busy=false,scripts
+  let multiple=false,pack=true,current,shown=[],busy=false,scripts
   const category=$('group'),filter=$('filter'),only=$('only')
   function update(){
-    const n=multiple?chosen.size:1
-    $('picked').textContent=multiple?n+' / '+catalog.length+' 件 選択中':'.anm2'
+    const n=pack?catalog.length:multiple?chosen.size:1
+    const zip=multiple&&modal.querySelector('input[value=zip]').checked
+    $('picked').textContent=!$('trial').hidden?'42 MB · .au2pkg.zip':multiple?n+' / '+catalog.length+' 件 選択中':pack?'統合版 · 1 ファイル':'.anm2'
     $('save').disabled=busy||!n
-    $('save').textContent=busy?'準備中…':multiple?'ZIP を保存（'+n+' 件）':'.anm2 を保存'
+    $('save').textContent=busy?'準備中…':zip?'ZIP を保存':pack||multiple?'統合版を保存':'.anm2 を保存'
     $('clear').disabled=!chosen.size
     $('all').disabled=chosen.size===catalog.length
     $('scope').disabled=!shown.length||shown.every(m=>chosen.has(m.id))
   }
   function render(reset=true){
-    const query=filter.value.trim().toLowerCase().split('#motion=').pop()
+    const query=filter.value
     shown=catalog.filter(m=>(!category.value||m.category===category.value)&&
-      (!only.checked||chosen.has(m.id))&&(m.name+' '+m.id+'.anm2').toLowerCase().includes(query))
+      (!only.checked||chosen.has(m.id))&&matchesMotion(m,query))
     const scoped=!!(query||category.value||only.checked)
     $('all').hidden=!scoped
     $('all').textContent='全'+catalog.length+'件を選択'
@@ -76,7 +77,7 @@ function motionZip(files){
       code.textContent=m.id+'.anm2'
       text.append(code)
       const tag=document.createElement('small')
-      tag.textContent=m.category
+      tag.textContent=m.group
       row.append(input,text,tag)
       return row
     }))
@@ -88,14 +89,23 @@ function motionZip(files){
     list.scrollTop=reset?0:prev
     update()
   }
-  function mode(multi){
-    multiple=multi
-    $('one').setAttribute('aria-pressed',!multi)
-    $('many').setAttribute('aria-pressed',multi)
-    $('multiple').hidden=!multi
-    $('single').hidden=multi
+  function mode(key){
+    const trial=key==='plugin'
+    $('trial').hidden=!trial
+    $('plugin').setAttribute('aria-pressed',trial)
+    $('save').hidden=trial
+    $('pluginDownload').hidden=!trial
+    multiple=key==='many'
+    pack=key==='pack'
+    $('complete').hidden=!pack
+    $('pack').setAttribute('aria-pressed',pack)
+    $('packName').textContent='全'+catalog.length+'件を1ファイルに統合'
+    $('one').setAttribute('aria-pressed',key==='one')
+    $('many').setAttribute('aria-pressed',multiple)
+    $('multiple').hidden=!multiple
+    $('single').hidden=key!=='one'
     $('dlError').textContent=''
-    if(multi)render()
+    if(multiple)render()
     else update()
   }
   $('downloads').onclick=()=>{
@@ -104,13 +114,13 @@ function motionZip(files){
     $('motionFile').textContent=current.id+'.anm2'
     if(category.options.length===1){
       for(const cat of [...new Set(catalog.map(m=>m.category))].sort()){
-        category.add(new Option(cat,cat))
+        category.add(new Option(catalog.find(m=>m.category===cat).group,cat))
       }
     }
     category.value=$('category').value
     filter.value=''
     only.checked=false
-    mode(false)
+    mode('pack')
     modal.showModal()
   }
   $('dismiss').onclick=()=>modal.close()
@@ -119,8 +129,8 @@ function motionZip(files){
     const box=modal.getBoundingClientRect()
     if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom)modal.close()
   }
-  $('one').onclick=()=>mode(false)
-  $('many').onclick=()=>mode(true)
+  for(const key of ['one','many','pack','plugin'])$(key).onclick=()=>mode(key)
+  for(const radio of modal.querySelectorAll('[name=format]'))radio.onchange=update
   filter.oninput=category.onchange=()=>render()
   only.onchange=()=>{
     if(only.checked){category.value='';filter.value=''}
@@ -137,22 +147,25 @@ function motionZip(files){
   $('all').onclick=()=>{for(const m of catalog)chosen.add(m.id);render(false)}
   $('clear').onclick=()=>{chosen.clear();only.checked=false;render(false)}
   $('save').onclick=async()=>{
-    const zip=multiple
-    const selected=zip?catalog.filter(m=>chosen.has(m.id)):[current]
+    const zip=multiple&&modal.querySelector('input[value=zip]').checked
+    const bundled=!zip&&(pack||multiple)
+    const selected=pack?catalog:multiple?catalog.filter(m=>chosen.has(m.id)):[current]
     if(!selected.length||busy)return
     busy=true
     update()
     $('dlError').textContent=''
     try{
       if(!scripts){
-        const r=await fetch('./scripts.bin')
+        const r=await fetch('./scripts.bin?v=3')
         if(!r.ok)throw Error()
         const payload=await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).json()
         if(!catalog.every(m=>payload[m.id]?.startsWith('--script:lua')))throw Error()
         scripts=payload
       }
       const encoder=new TextEncoder()
-      const files=selected.map(m=>[m.id+'.anm2',encoder.encode(scripts[m.id])])
+      const files=bundled?[['@MotionPack.anm2',encoder.encode(selected.map(m=>
+        '@'+m.id+'\r\n'+scripts[m.id].trimEnd()+'\r\n\r\n').join(''))]]:
+        selected.map(m=>[m.id+'.anm2',encoder.encode(scripts[m.id])])
       const blob=zip?motionZip(files):new Blob([files[0][1]],{type:'application/octet-stream'})
       const link=document.createElement('a')
       link.href=URL.createObjectURL(blob)

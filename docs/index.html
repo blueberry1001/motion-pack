@@ -98,34 +98,54 @@ nav{padding:10px 14px;grid-template-columns:minmax(0,1fr) 105px}
 #clock{font-size:11px}section{gap:8px}section a{margin-left:0}
 }
 </style>
+<link rel="stylesheet" href="./library.css">
 <header><span>///</span> MotionPack Studio <button id="downloads" class="primary" aria-haspopup="dialog" disabled><svg viewBox="0 0 24 24" height="18" width="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>ダウンロード</button></header>
 <main>
 <aside>
-<nav><input type="search" id="search" aria-label="検索" placeholder="名前・ファイル名・参照URL"><select id="category" aria-label="分類"><option value="">すべて</option></select><output id="count"></output></nav>
+<nav><input type="search" id="search" aria-label="検索" placeholder="名前・調整項目・ファイル名・URL"><select id="category" aria-label="分類"><option value="">全カテゴリ</option></select><output id="count"></output></nav>
+<div id="quick" role="group" aria-label="用途">
+<button data-group="" aria-pressed="true">すべて</button><button data-group="登場">登場</button><button data-group="退場">退場</button><button data-group="ループ">ループ</button><button data-group="文字">文字</button><button data-group="★" aria-label="お気に入り">★</button>
+</div>
 <div id="rows"></div>
 </aside>
 <article>
-<h1 id="title">読み込み中…</h1>
+<section class="heading"><h1 id="title">読み込み中…</h1><button id="favorite" aria-label="お気に入りに追加" aria-pressed="false">☆</button></section>
 <section><code id="filename"></code><button id="copy">名前をコピー</button></section>
+<div id="path"></div>
 <p id="status" role="status"></p>
 <figure><canvas id="view" width="1440" height="720" aria-label="初期設定での動きの目安"></canvas>
 <footer><button id="play">再生</button><input type="range" min="0" step="1" id="time" aria-label="再生位置"><output id="clock"></output></footer></figure>
+<div class="sample"><label for="words">試し書き</label><input id="words" aria-label="プレビューに表示する文字" maxlength="32" placeholder="歌詞を入力" autocomplete="off"><button id="resetText">リセット</button></div>
 <section><small>簡易プレビュー · AviUtl2 の描画とは差があります</small><a id="source" target="_blank" rel="noreferrer">参照デモ・再現のコツ ↗</a></section>
 <h2>AviUtl2 の調整項目</h2><div id="params"></div>
+<details class="help"><summary>文字ごとの時間差と手動進捗</summary>
+<p>テキストで「文字毎に個別オブジェクト」を有効にして、効果の「個別時間差」を 60 ms にすると、各文字が 0.06 秒ずつ遅れて動きます。「文字の順序」で先頭・末尾・中央・両端を選べます。0 ms で元のタイミングに戻ります。</p>
+<p>「再生」を「手動」にすると、AviUtl2 で付けた補間がそのまま進捗に使われます。「手動＋元の補間」でスクリプト側の補間も使えます。往復や跳ね返りなど、動き自体の形は残ります。</p></details>
 </article>
 </main>
 <dialog id="downloadDialog" aria-labelledby="dialogTitle">
 <div class="dialog-head"><h2 id="dialogTitle">スクリプトをダウンロード</h2><button id="dismiss" aria-label="閉じる">×</button></div>
-<div class="modes"><button id="one" aria-pressed="true" autofocus>このモーション</button><button id="many" aria-pressed="false">複数選択</button></div>
-<div id="single"><strong id="motionName"></strong><code id="motionFile"></code></div>
+<div class="modes"><button id="pack" aria-pressed="true" autofocus>統合版</button><button id="one" aria-pressed="false">単体</button><button id="many" aria-pressed="false">複数選択</button><button id="plugin" aria-pressed="false">プラグイン</button></div>
+<div id="complete"><strong id="packName">全モーション</strong><code>@MotionPack.anm2</code>
+<p>先頭の @ を残して Script フォルダに入れてください。旧版を使う作品がある場合は、個別ファイルを残して互換性を確認してください。</p></div>
+<div id="trial" hidden>
+<strong>MotionPack Search <small>試用版 0.1.0</small></strong>
+<p>検索ウィンドウと統合版をまとめて導入します。AviUtl2 のプレビュー画面に ZIP のままドロップし、再起動後にウィンドウメニューから MotionPack を開きます。</p>
+<p>素材を1件選択 → カードでプレビュー →「追加」</p>
+<small>AviUtl2 2.1.22 / Windows x64 用の未署名プラグインです。テスト用ホストで確認済み。AviUtl2 本体での適用は未確認です。統合版との二重導入にご注意ください。</small>
+<div class="links"><a href="./MotionPack-Search-0.1.0.au2pkg.zip.sha256">SHA-256</a><a href="https://github.com/blueberry1001/motion-pack/tree/main/plugin" target="_blank" rel="noreferrer">ソース ↗</a></div>
+</div>
+<div id="single" hidden><strong id="motionName"></strong><code id="motionFile"></code></div>
 <div id="multiple" hidden>
 <div class="filters"><input type="search" id="filter" placeholder="名前・ファイル名" aria-label="ダウンロード対象を検索"><select id="group" aria-label="ダウンロード対象のカテゴリ"><option value="">すべてのカテゴリ</option></select></div>
 <div class="bulk"><button id="scope">全選択</button><button id="all" hidden>全選択</button><button id="clear">全解除</button><label><input type="checkbox" id="only">選択済みのみ</label></div>
+<div class="format"><label><input type="radio" name="format" value="bundle" checked>1ファイルに統合（@MotionPack.anm2）</label><label><input type="radio" name="format" value="zip">個別ファイルのZIP</label></div>
 <div id="choices" role="group" aria-label="スクリプト一覧"></div>
 </div>
 <div id="dlError" role="alert"></div>
-<div class="actions"><output id="picked"></output><button class="primary" id="save">ダウンロード</button></div>
+<div class="actions"><output id="picked"></output><button class="primary" id="save">ダウンロード</button><a class="primary" id="pluginDownload" href="./MotionPack-Search-0.1.0.au2pkg.zip" download hidden>試用版を保存</a></div>
 </dialog>
-<script src="./studio.js?v=2"></script>
-<script src="./download.js"></script>
+<script src="./render.js"></script>
+<script src="./studio.js?v=3"></script>
+<script src="./download.js?v=3"></script>
 </html>
