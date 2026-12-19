@@ -26,3 +26,4 @@ examples/site/catalog.json
 examples/site/paper-slide.css
 examples/site/stamp-turn.json
 README.md
+tests/test_conversion_boundaries.py
